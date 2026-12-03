@@ -7,6 +7,10 @@ import {
   buildFacebookGroupsInviteText,
 } from '@/lib/facebook-groups'
 import {
+  buildPapagoiCenterInviteHtml,
+  buildPapagoiCenterInviteText,
+} from '@/lib/papagoi-center-email'
+import {
   HAY_REMINDER_ORDER_URL,
   HAY_WINBACK_ORDER_URL,
 } from '@/lib/hay-reminder'
@@ -92,6 +96,7 @@ export function buildHayOrderEmailContent(data: {
       <p><strong>Summa:</strong> ${data.totalPrice}€</p>
       ${data.comments ? `<p><strong>Kommentaarid:</strong> ${data.comments}</p>` : ''}
       ${buildFacebookGroupsInviteHtml()}
+      ${buildPapagoiCenterInviteHtml()}
       <div style="color: #6b7280; font-size: 12px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
         <p>PetsVilla OÜ - petsvilla.ee</p>
       </div>
@@ -109,6 +114,8 @@ Hein: ${data.quantity} pakki
 Summa: ${data.totalPrice}€
 
 ${buildFacebookGroupsInviteText()}
+
+${buildPapagoiCenterInviteText()}
 
 PetsVilla OÜ - petsvilla.ee
   `.trim()

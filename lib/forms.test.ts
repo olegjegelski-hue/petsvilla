@@ -3,8 +3,16 @@ import { validateContactForm } from '@/lib/contact-validation'
 import { formatPhoneNumber, calculateHayOrderTotal } from '@/lib/phone'
 import {
   buildContactEmailContent,
+  buildHayAbandonedEmailContent,
   buildHayOrderEmailContent,
+  buildHayReminderEmailContent,
+  buildHayWinbackEmailContent,
 } from '@/lib/email-templates'
+import {
+  PAPAGOI_CENTER_EMAIL_HREF,
+  PAPAGOI_CENTER_EMAIL_TEXT,
+  PAPAGOI_CENTER_EMAIL_TITLE,
+} from '@/lib/papagoi-center-email'
 
 describe('Kontaktivormi valideerimine', () => {
   const valid = {
@@ -137,5 +145,88 @@ describe('E-maili mallid', () => {
     expect(tarneIndex).toBeGreaterThan(-1)
     expect(inviteIndex).toBeGreaterThan(tarneIndex)
     expect(footerIndex).toBeGreaterThan(inviteIndex)
+  })
+
+  it('heinatellimuse kinnitus sisaldab Papagoi Keskuse plokki pärast FB-gruppe ja enne jalust', () => {
+    const sample = {
+      name: 'Jüri',
+      email: 'j@example.com',
+      phone: '+3725000000',
+      quantity: 1,
+      guineaPigFood: 0,
+      rabbitFood: 0,
+      totalPrice: 9,
+    }
+    const tartu = buildHayOrderEmailContent({
+      ...sample,
+      terminal: 'Tartu Lõunakeskus',
+    })
+    const tallinn = buildHayOrderEmailContent({
+      ...sample,
+      terminal: 'Tallinn Ülemiste',
+    })
+
+    expect(tartu.subject).toBe('🌾 Heinatellimus kinnitus: 1 pakki - Jüri')
+    expect(tallinn.subject).toBe(tartu.subject)
+
+    for (const c of [tartu, tallinn]) {
+      const fbTitle = 'Liitu meie Facebooki gruppidega'
+      const footer = 'PetsVilla OÜ - petsvilla.ee'
+      const visibleHtml = c.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+
+      expect(c.html).toContain(PAPAGOI_CENTER_EMAIL_TITLE)
+      expect(c.html).toContain(PAPAGOI_CENTER_EMAIL_TEXT)
+      expect(c.html).toContain(`href="${PAPAGOI_CENTER_EMAIL_HREF}"`)
+      expect(c.html).toContain('🦜 Papagoi Keskus')
+      expect(visibleHtml).toContain('Papagoi Keskus')
+      expect(visibleHtml).not.toContain(PAPAGOI_CENTER_EMAIL_HREF)
+
+      expect(c.text).toContain(PAPAGOI_CENTER_EMAIL_TITLE)
+      expect(c.text).toContain(PAPAGOI_CENTER_EMAIL_TEXT)
+      expect(c.text).toContain(
+        `🦜 Papagoi Keskus: ${PAPAGOI_CENTER_EMAIL_HREF}`
+      )
+
+      const fbHtml = c.html.indexOf(fbTitle)
+      const papagoiHtml = c.html.indexOf(PAPAGOI_CENTER_EMAIL_TITLE)
+      const footerHtml = c.html.indexOf(footer)
+      expect(fbHtml).toBeGreaterThan(-1)
+      expect(papagoiHtml).toBeGreaterThan(fbHtml)
+      expect(footerHtml).toBeGreaterThan(papagoiHtml)
+
+      const fbText = c.text.indexOf(fbTitle)
+      const papagoiText = c.text.indexOf(PAPAGOI_CENTER_EMAIL_TITLE)
+      const footerText = c.text.indexOf(footer)
+      expect(fbText).toBeGreaterThan(-1)
+      expect(papagoiText).toBeGreaterThan(fbText)
+      expect(footerText).toBeGreaterThan(papagoiText)
+    }
+  })
+
+  it('teised e-kirjad ei saa Papagoi Keskuse kinnituskirja plokki', () => {
+    const contact = buildContactEmailContent({
+      name: 'Mari',
+      email: 'mari@example.com',
+      message: 'Tere',
+    })
+    const reminder = buildHayReminderEmailContent({
+      optOutUrl: 'https://petsvilla.ee/meeldetuletus-valja',
+    })
+    const winback = buildHayWinbackEmailContent({
+      optOutUrl: 'https://petsvilla.ee/meeldetuletus-valja',
+    })
+    const abandoned = buildHayAbandonedEmailContent({
+      quantity: 1,
+      terminal: 'Tartu Lõunakeskus',
+      totalPrice: 9,
+      continueUrl: 'https://petsvilla.ee/maksa-uuesti?token=test',
+    })
+
+    for (const c of [contact, reminder, winback, abandoned]) {
+      expect(c.html).not.toContain(PAPAGOI_CENTER_EMAIL_TITLE)
+      expect(c.text).not.toContain(PAPAGOI_CENTER_EMAIL_TITLE)
+      expect(c.html).not.toContain(PAPAGOI_CENTER_EMAIL_HREF)
+      expect(c.text).not.toContain(PAPAGOI_CENTER_EMAIL_HREF)
+    }
   })
 })
