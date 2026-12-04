@@ -120,7 +120,7 @@ Eesmärk: müük ja päringud (loomad, hein, tooted), usaldus, SEO, operatiivsed
 
 - Ülesanded tulevad Notionist (**Kodulehed – plaan & ehitus**, Bränd PetsVilla.ee Koduleht) või kasutaja chatist
 - **Definition of Done:** töötab productionis, responsiivne, tüübid/lint korras, ei murra hein checkout'i ega Montonio voogu; **vastab compliance-reeglitele (ptk 8.1)**
-- Deploy: `git push` → Vercel Production (commit/push ainult kasutaja palumisel)
+- Deploy: `main` → Vercel Production; merge'i teeb Oleg. Notioni ülesanne on ise palve commit'iks ja push'iks, aga push käib **ainult ülesande harusse**, mitte kunagi otse `main`-i (chatis antud tööl commit/push ainult kasutaja palumisel). Ülesande lõpetamise järjekord — raport Notionisse → staatus `Ülevaatusel` → viimasena signaalcommit `chore: Notion report ready` — on failis `.cursor/rules/workflow-done.mdc`; `Valmis` paneb Claude pärast ülevaatust
 
 ## 10. Kuidas sina (Cursor) pead töötama
 
@@ -155,3 +155,5 @@ Eesmärk: müük ja päringud (loomad, hein, tooted), usaldus, SEO, operatiivsed
 - **2026-11-17:** Sünk Cursorisse → `.cursor/rules/petsvilla-master.mdc` (`alwaysApply`) — PR #10, commit 6739026.
 - **2026-11-22:** §3 lisatud heina 90 päeva meeldetuletus (linnukeseta tellimused, päevalimiit, dry-run), e-posti põhine loobumine (valikuleht, List-Unsubscribe One-Click) ja päevane kokkuvõttekiri; kordusostu punktis loobumislingi kirjeldus täpsustatud — PR #11, commit a7dc827. Live, dry-run 22.11 kontrollitud.
 - **2026-12-04:** §2 Analüütika — Vercel Web Analytics: küpsisteta külastusloendus ilma nõusolekuta (ei ole turundusskript, §8.1 ei puuduta), `beforeSend` (`/api`, `/_next` välja, URL-ist ainult `utm_*`), küpsiste teadaande lõik 2.3 + privaatsuspoliitika lause — PR #15, commit 2408c4b. Live kontrollitud (`/<hash>/view` läheb välja).
+- **2026-12-04:** Sünk Cursorisse → `.cursor/rules/petsvilla-master.mdc` (`alwaysApply`) — PR #16, commit ae74c91.
+- **2026-12-04:** §9 Töövoog: Notioni ülesande lõpp — raport → `Ülevaatusel` → signaalcommit; push ainult ülesande harusse; `Valmis` paneb Claude pärast ülevaatust (Oleg) — reegel `.cursor/rules/workflow-done.mdc` PR #17, commit caf448d.
