@@ -6,6 +6,7 @@ import { Footer } from '@/components/footer'
 import { Metadata } from 'next'
 import { Cookie, Settings, BarChart, Shield, AlertCircle } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
+import { VERCEL_ANALYTICS_PRIVACY_SENTENCE } from '@/lib/vercel-analytics'
 
 export const metadata: Metadata = {
   title: 'Küpsiste teadaanne — PetsVilla OÜ',
@@ -137,6 +138,13 @@ export default function KupsistePage() {
                         <strong>Lisainfo:</strong> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Google Privacy Policy</a>
                       </p>
                     </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-xl font-semibold mb-2">
+                      2.3 Küpsisteta külastusstatistika
+                    </h3>
+                    <p>{VERCEL_ANALYTICS_PRIVACY_SENTENCE}</p>
                   </div>
                 </div>
               </CardContent>
